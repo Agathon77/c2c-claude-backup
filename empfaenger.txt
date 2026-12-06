@@ -1,0 +1,4 @@
+# Oeffentliche age-Empfaenger (keine Geheimnisse). Gleiche zwei wie in c2c-fleet/.sops.yaml:
+# 1 Betriebsschluessel (~/.config/sops/age/keys.txt)  2 versiegelter Notfallschluessel (Papier/QR im Tresor)
+age176wjz4e7wsnhyez592vjdx4ps4upm3qnfewu23a86jhsehlm6qfqpvxufn
+age1nhurm4s4ph7ydnl35l69yse943t4lhk7xplm2tydcjnw4wa99skszqfmrj
