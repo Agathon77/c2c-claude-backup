@@ -9,7 +9,7 @@ Stand 2026-12-06. Ziel: wieder arbeitsfaehig mit denselben Regeln, Memory, Skill
 | nicht gesichert | `~/.ssh`, `~/.pbs-keys`, `~/.config/sops`, WireGuard, Chatverlaeufe in B, Claude-Login | Papier/Bitwarden (Schluesselsicherung, 30 QR-Karten + Archiv) |
 
 ## 1 Neuer Rechner
-1. Windows aktuell, WSL2 mit Ubuntu installieren, Benutzer `support` anlegen. Rechner-/Hostname egal.
+1. Windows aktuell, WSL2 mit Ubuntu oder Debian installieren (`wsl --install -d Ubuntu`, in PowerShell). Benutzername egal (Probe 12-06: Debian 13, anderer Name); bei Debian hat `root` kein Kennwort, `sudo` ggf. mit `wsl -d Debian -u root` und `apt install sudo` nachruesten. Windows-Dateien liegen unter `/mnt/c/Users/<Windows-Benutzer>/Downloads` (Ordner mit `ls /mnt/c/Users` pruefen, der Rechnername ist meist NICHT der Benutzer). Pakete: `sudo apt install -y git gpg xz-utils tar python3 age openssh-client`.
 2. Bitwarden oeffnen: Anhang `c2c-schluessel-<Datum>.tar.gpg` holen, mit der Passphrase entschluesseln (`gpg -d`), in ein **leeres** Verzeichnis entpacken.
 3. Aus dem Entpackten zurueck an die Originalorte: `~/.ssh/*`, `~/.config/sops/age/keys.txt` (Betriebsschluessel), `~/.pbs-keys/wsl-support.enc`, `~/.claude/c2c-keys/*`. Rechte: Dateien 600, Ordner 700.
    Ist auch das Bitwarden-Archiv weg: Papierkarten per QR einlesen (Schluesselsicherung-Anleitung), Notfallschluessel steht im Tresor.
@@ -22,6 +22,7 @@ cd ~/c2c-claude-backup && ./wiederherstellen.sh        # nach ~/wiederherstellun
 ```
 SSH-Eintrag in `~/.ssh/config`: `Host github.com-claudebackup` mit `HostName github.com`, `User git`, `IdentityFile ~/.ssh/id_ed25519_c2c_claude_backup`, `IdentitiesOnly yes` (der Schluessel kommt aus der Schluesselsicherung; ist er verloren: in GitHub unter Settings, Deploy keys des Repos einen neuen eintragen).
 Ohne Betriebsschluessel: `./wiederherstellen.sh <Ziel> <Notfallschluessel-Datei>`.
+Auf anderem Benutzer als `support`: Ziel und Schluesseldatei immer angeben, z. B. `./wiederherstellen.sh ~/wiederherstellung ~/.config/sops/age/keys.txt` (die Vorgaben im Skript zeigen auf /home/support).
 
 ## 3 Weg A: aus dem PBS (vollstaendig)
 ```
@@ -36,7 +37,7 @@ Zugangswerte stehen nicht in diesem Repo.
 ## 4 Einspielen (nie blind ueberschreiben)
 1. Wiederhergestelltes mit dem Rechner vergleichen: `diff -rq <wiederhergestellt>/home/support/.claude/projects/-home-support/memory ~/.claude/projects/-home-support/memory`.
 2. `CLAUDE.md` nach `~/CLAUDE.md`; Memory nach `~/.claude/projects/-home-support/memory/`; Skills nach `~/.claude/skills/`; `settings.json` nach `~/.claude/` (Hooks/Pfade pruefen).
-3. Git: `git clone <wiederhergestellt>/git/c2c-fleet.bundle` ist nur der **Zusatz** (Commits, die nur lokal lagen): zuerst `git clone git@github.com-c2cfleet:Agathon77/C2C-Fleet.git ~/c2c-fleet`, dann `git -C ~/c2c-fleet fetch <bundle> 'refs/heads/*:refs/heads/*'`. Nicht eingecheckte Arbeit: `patches/*.patch` mit `git apply`.
+3. Git: `git clone <wiederhergestellt>/git/c2c-fleet.bundle` ist nur der **Zusatz** (Commits, die nur lokal lagen): zuerst `git clone git@github.com-c2cfleet:Agathon77/C2C-Fleet.git ~/c2c-fleet`, dann `git -C ~/c2c-fleet fetch <bundle> 'refs/heads/*:refs/heads/*'`. Nicht eingecheckte Arbeit: `patches/*.patch` mit `git apply`. `git bundle verify` laeuft nur in einem Git-Repo und meldet bei Zusatzbuendeln fehlende Basis-Commits, die im GitHub-Fleet liegen (Probe 12-06: 8 Basis-Commits, alle im Fleet); `git bundle list-heads` geht ohne Repo.
 4. Claude Code in `~` starten, dann: Laufzettel (`memory/laufzettel/`) und `MEMORY.md` lesen lassen. Sitzungs-Erinnerungen (Crons) neu anlegen, Chats neu starten.
 
 ## 5 Pruefen
