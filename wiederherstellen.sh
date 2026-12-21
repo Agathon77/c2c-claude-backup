@@ -12,6 +12,11 @@ K=${2:-/home/support/.config/sops/age/keys.txt}
 mkdir -p "$Z/git"
 age -d -i "$K" "$R/aktuell/text.tar.xz.age" | xz -dc | tar -x -C "$Z" --no-same-owner
 for b in "$R"/aktuell/*.bundle.age; do [ -f "$b" ] && age -d -i "$K" -o "$Z/git/$(basename "${b%.age}")" "$b"; done
+if [ -f "$R/aktuell/recherche-protokollkopie.tar.age" ]; then
+  mkdir -p "$Z/recherche-protokollkopie"
+  age -d -i "$K" "$R/aktuell/recherche-protokollkopie.tar.age" | tar -x -C "$Z/recherche-protokollkopie" --no-same-owner
+  echo "Recherche-Protokollkopie: $Z/recherche-protokollkopie (jede Zeile mit dem Monatsschluessel verschluesselt; die Schluessel liegen NICHT hier, sondern in der Schluesselkopie ~/.config/c2c-recherche-schluessel-kopie bzw. am C2CZero-Host)"
+fi
 echo "Wiederhergestellt nach $Z (Stand: $(cat "$R/aktuell/STAND.txt"))"
 echo "Inhalt: Z/home/support/... = Texte; Z/patches = nicht eingecheckte Aenderungen; Z/git/*.bundle = Git-Staende (git clone <bundle> <ordner>)."
 echo "Einspielen: siehe ANLEITUNG.md (Abschnitt 4). Dateien werden NICHT automatisch an die Originalorte kopiert."
